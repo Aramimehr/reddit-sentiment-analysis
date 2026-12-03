@@ -1,0 +1,28 @@
+# Python and tools
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ruff_cache/
+.pytest_cache/
+.env
+.env.*
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local Reddit data and comment-level annotations: never publish by default.
+/data/raw/*
+!/data/raw/.gitkeep
+/data/processed/*
+!/data/processed/.gitkeep
+/data/validation/*
+!/data/validation/.gitkeep
+
+# Model weights / local caches
+.cache/
+models/
+*.safetensors
+*.pt
+*.pth

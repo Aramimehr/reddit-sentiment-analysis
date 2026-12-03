@@ -1,0 +1,10 @@
+requests
+pandas
+matplotlib
+vaderSentiment
+scikit-learn
+transformers
+torch
+tqdm
+scipy
+tzdata
