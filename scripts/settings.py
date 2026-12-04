@@ -17,8 +17,6 @@ DEFAULTS = {
     "api_sort": "asc",
     "validation_size": 100,
     "random_seed": 42,
-    "vader_positive_threshold": 0.05,
-    "vader_negative_threshold": -0.05,
     "roberta_model": "cardiffnlp/twitter-roberta-base-sentiment-latest",
     "batch_size": 8,
     "device": -1,  # CPU; use 0 for the first supported GPU.
@@ -66,8 +64,6 @@ API_FIELDS = "id,body,created_utc,score,subreddit,link_id"
 
 VALIDATION_SIZE = CONFIG["validation_size"]
 RANDOM_SEED = CONFIG["random_seed"]
-VADER_POSITIVE_THRESHOLD = CONFIG["vader_positive_threshold"]
-VADER_NEGATIVE_THRESHOLD = CONFIG["vader_negative_threshold"]
 ROBERTA_MODEL = CONFIG["roberta_model"]
 BATCH_SIZE = CONFIG["batch_size"]
 DEVICE = CONFIG["device"]
@@ -90,14 +86,12 @@ VALIDATION_DIR = DATA_DIR / "validation"
 OUTPUT_DIR = ROOT_DIR / "outputs" / RUN_NAME
 FIGURES_DIR = OUTPUT_DIR / "figures"
 EDA_FIGURES_DIR = FIGURES_DIR / "eda"
-VADER_FIGURES_DIR = FIGURES_DIR / "vader"
 EVALUATION_FIGURES_DIR = FIGURES_DIR / "evaluation"
 STATISTICS_FIGURES_DIR = FIGURES_DIR / "statistics"
 TABLES_DIR = OUTPUT_DIR / "tables"
 
 RAW_FILE = RAW_DIR / f"{SUBREDDIT}.jsonl"
 PROCESSED_FILE = PROCESSED_DIR / f"processed_{SUBREDDIT}.csv"
-VADER_FILE = PROCESSED_DIR / f"sentiment_{SUBREDDIT}.csv"
 ROBERTA_FILE = PROCESSED_DIR / f"sentiment_roberta_{SUBREDDIT}.csv"
 VALIDATION_FILE = VALIDATION_DIR / "validation.csv"
 ROBERTA_VALIDATION_FILE = VALIDATION_DIR / "roberta_validation.csv"
@@ -105,9 +99,6 @@ ROBERTA_VALIDATION_FILE = VALIDATION_DIR / "roberta_validation.csv"
 # Figure and table paths.
 HOURLY_COMMENTS_FIGURE = EDA_FIGURES_DIR / "hourly_comments.png"
 HOURLY_WORD_COUNT_FIGURE = EDA_FIGURES_DIR / "hourly_word_count.png"
-VADER_SENTIMENT_FIGURE = VADER_FIGURES_DIR / "hourly_sentiment.png"
-VADER_NEGATIVE_FIGURE = VADER_FIGURES_DIR / "hourly_negative.png"
-VADER_CONFUSION_FIGURE = EVALUATION_FIGURES_DIR / "confusion_matrix.png"
 ROBERTA_CONFUSION_FIGURE = EVALUATION_FIGURES_DIR / "roberta_confusion_matrix.png"
 ROBERTA_NEGATIVE_FIGURE = STATISTICS_FIGURES_DIR / "roberta_hourly_negative.png"
 NIGHT_VS_DAY_FIGURE = STATISTICS_FIGURES_DIR / "night_vs_day.png"

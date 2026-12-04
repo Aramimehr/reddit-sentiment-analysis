@@ -18,6 +18,9 @@ labels = settings.LABELS
 
 df = df[df["human_label"].isin(labels)].copy()
 
+if df.empty:
+    raise SystemExit("No usable reference labels. Annotate validation.csv first.")
+
 
 classifier = pipeline(
     "sentiment-analysis", model=settings.ROBERTA_MODEL, device=settings.DEVICE

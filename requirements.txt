@@ -1,7 +1,6 @@
 requests
 pandas
 matplotlib
-vaderSentiment
 scikit-learn
 transformers
 torch

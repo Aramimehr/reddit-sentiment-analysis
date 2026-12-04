@@ -11,7 +11,7 @@ if validation_path.exists():
         "Validation file already exists. Back it up or move it before resampling."
     )
 
-df = pd.read_csv(settings.VADER_FILE)
+df = pd.read_csv(settings.PROCESSED_FILE)
 
 sample = df.sample(
     n=min(settings.VALIDATION_SIZE, len(df)), random_state=settings.RANDOM_SEED
