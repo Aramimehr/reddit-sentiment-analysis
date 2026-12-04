@@ -2,14 +2,14 @@ import matplotlib.pyplot as plt
 import pandas as pd
 from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
 
-from settings import PROCESSED_DIR, VADER_FIGURES_DIR
+import settings
 
-PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
-VADER_FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+settings.PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+settings.VADER_FIGURES_DIR.mkdir(parents=True, exist_ok=True)
 
 # 1. Load processed data
 
-df = pd.read_csv(PROCESSED_DIR / "processed_london.csv")
+df = pd.read_csv(settings.PROCESSED_FILE)
 
 analyzer = SentimentIntensityAnalyzer()
 
@@ -28,10 +28,10 @@ df["sentiment_score"] = df["body"].apply(get_sentiment_score)
 
 
 def classify_sentiment(score):
-    if score >= 0.05:
+    if score >= settings.VADER_POSITIVE_THRESHOLD:
         return "positive"
 
-    elif score <= -0.05:
+    elif score <= settings.VADER_NEGATIVE_THRESHOLD:
         return "negative"
 
     return "neutral"
@@ -49,20 +49,20 @@ print(df["sentiment"].value_counts())
 
 hourly_sentiment = df.groupby("hour")["sentiment_score"].mean().reindex(range(24))
 
-plt.figure(figsize=(12, 5))
+plt.figure(figsize=settings.HOURLY_FIGURE_SIZE)
 
 plt.plot(hourly_sentiment.index, hourly_sentiment.values, marker="o")
 
 plt.axhline(0, color="gray", linestyle="--")
 
 plt.title("Average Sentiment by Hour")
-plt.xlabel("Hour of Day")
+plt.xlabel(f"Hour of Day ({settings.TIMEZONE})")
 plt.ylabel("Average Sentiment Score")
 plt.xticks(range(24))
 plt.grid(alpha=0.2)
 
 plt.tight_layout()
-plt.savefig(VADER_FIGURES_DIR / "hourly_sentiment.png", dpi=150)
+plt.savefig(settings.VADER_SENTIMENT_FIGURE, dpi=settings.FIGURE_DPI)
 plt.close()
 
 
@@ -72,24 +72,24 @@ df["is_negative"] = df["sentiment"] == "negative"
 
 hourly_negative = df.groupby("hour")["is_negative"].mean().reindex(range(24)) * 100
 
-plt.figure(figsize=(12, 5))
+plt.figure(figsize=settings.HOURLY_FIGURE_SIZE)
 
 plt.bar(hourly_negative.index, hourly_negative.values)
 
 plt.title("Negative Comments by Hour")
-plt.xlabel("Hour of Day")
+plt.xlabel(f"Hour of Day ({settings.TIMEZONE})")
 plt.ylabel("Negative Comments (%)")
 plt.xticks(range(24))
 plt.ylim(0, 100)
 plt.grid(axis="y", alpha=0.2)
 
 plt.tight_layout()
-plt.savefig(VADER_FIGURES_DIR / "hourly_negative.png", dpi=150)
+plt.savefig(settings.VADER_NEGATIVE_FIGURE, dpi=settings.FIGURE_DPI)
 plt.close()
 
 
 # 6. Save results
 
-df.to_csv(PROCESSED_DIR / "sentiment_london.csv", index=False)
+df.to_csv(settings.VADER_FILE, index=False)
 
 print("\nSentiment analysis completed!")

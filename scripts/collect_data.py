@@ -10,11 +10,13 @@ import settings
 session = requests.Session()
 
 
-def get_comments(params: dict, retries: int = 3):
+def get_comments(params: dict, retries: int = settings.REQUEST_RETRIES):
 
     for attempt in range(retries):
         try:
-            response = session.get(settings.COMMENT_URL, params=params, timeout=60)
+            response = session.get(
+                settings.COMMENT_URL, params=params, timeout=settings.REQUEST_TIMEOUT
+            )
 
             response.raise_for_status()
 
@@ -27,7 +29,7 @@ def get_comments(params: dict, retries: int = 3):
                 print(e.response.text)
 
             if attempt < retries - 1:
-                time.sleep(5)
+                time.sleep(settings.RETRY_DELAY)
 
     print(f"Skipping failed interval: {params['after']}")
 
@@ -47,9 +49,9 @@ def collect_daily_comments(subreddit: str, date: str):
             "subreddit": subreddit,
             "after": int(after.timestamp()),
             "before": int(before.timestamp()),
-            "limit": "auto",
-            "sort": "asc",
-            "fields": "id,body,created_utc,score,subreddit,link_id",
+            "limit": settings.API_LIMIT,
+            "sort": settings.API_SORT,
+            "fields": settings.API_FIELDS,
         }
 
         comments = get_comments(params)
@@ -83,6 +85,8 @@ def save_comments(comments: list, file_path: str | Path):
 
 if __name__ == "__main__":
     for comments in collect_range_comments(
-        subreddit="london", start_date="2025-11-01", end_date="2025-11-07"
+        subreddit=settings.SUBREDDIT,
+        start_date=settings.START_DATE,
+        end_date=settings.END_DATE,
     ):
-        save_comments(comments, settings.RAW_DIR / "london.jsonl")
+        save_comments(comments, settings.RAW_FILE)

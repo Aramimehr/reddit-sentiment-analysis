@@ -2,14 +2,14 @@ import matplotlib.pyplot as plt
 import pandas as pd
 from scipy.stats import chi2_contingency
 
-from settings import PROCESSED_DIR, STATISTICS_FIGURES_DIR, TABLES_DIR
+import settings
 
-STATISTICS_FIGURES_DIR.mkdir(parents=True, exist_ok=True)
-TABLES_DIR.mkdir(parents=True, exist_ok=True)
+settings.STATISTICS_FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+settings.TABLES_DIR.mkdir(parents=True, exist_ok=True)
 
 # 1. Load dataset
 
-df = pd.read_csv(PROCESSED_DIR / "sentiment_roberta_london.csv")
+df = pd.read_csv(settings.ROBERTA_FILE)
 
 
 # 2. Create negative sentiment feature
@@ -35,7 +35,7 @@ print(hourly_stats.round(2))
 
 # 4. Plot hourly negative percentage
 
-plt.figure(figsize=(12, 5))
+plt.figure(figsize=settings.HOURLY_FIGURE_SIZE)
 
 plt.plot(hourly_stats.index, hourly_stats["negative_percentage"], marker="o")
 
@@ -44,20 +44,22 @@ plt.axhline(
 )
 
 plt.title("Negative Comments by Hour")
-plt.xlabel("Hour of Day")
+plt.xlabel(f"Hour of Day ({settings.TIMEZONE})")
 plt.ylabel("Negative Comments (%)")
 plt.xticks(range(24))
 plt.grid(alpha=0.2)
 plt.legend()
 plt.tight_layout()
 
-plt.savefig(STATISTICS_FIGURES_DIR / "roberta_hourly_negative.png", dpi=150)
+plt.savefig(settings.ROBERTA_NEGATIVE_FIGURE, dpi=settings.FIGURE_DPI)
 plt.close()
 
 
 # 5. Separate night and day
 
-df["period"] = df["hour"].apply(lambda hour: "night" if hour < 6 else "day")
+df["period"] = df["hour"].apply(
+    lambda hour: "night" if hour in settings.NIGHT_HOURS else "day"
+)
 
 
 # 6. Compare night and day
@@ -94,7 +96,9 @@ contingency_table = pd.crosstab(df["period"], df["is_negative"])
 print("\nContingency table:")
 print(contingency_table)
 
-chi2, p_value, dof, expected = chi2_contingency(contingency_table)
+chi2, p_value, dof, expected = chi2_contingency(
+    contingency_table, correction=settings.CHI_SQUARE_CORRECTION
+)
 
 print(f"\nChi-square: {chi2:.4f}")
 print(f"P-value: {p_value:.6g}")
@@ -104,7 +108,7 @@ print(f"Minimum expected count: {expected.min():.2f}")
 
 # 9. Conclusion
 
-if p_value < 0.05:
+if p_value < settings.ALPHA:
     print("Statistically significant difference.")
 
     if night_ratio > day_ratio:
@@ -118,7 +122,7 @@ else:
 
 # 10. Plot night vs day
 
-plt.figure(figsize=(6, 5))
+plt.figure(figsize=settings.COMPARISON_FIGURE_SIZE)
 
 plt.bar(
     ["Night", "Day"],
@@ -132,13 +136,13 @@ plt.ylim(0, 100)
 plt.grid(axis="y", alpha=0.2)
 plt.tight_layout()
 
-plt.savefig(STATISTICS_FIGURES_DIR / "night_vs_day.png", dpi=150)
+plt.savefig(settings.NIGHT_VS_DAY_FIGURE, dpi=settings.FIGURE_DPI)
 plt.close()
 
 
 # 11. Save statistics
 
-hourly_stats.to_csv(TABLES_DIR / "hourly_statistics.csv")
-period_stats.to_csv(TABLES_DIR / "period_statistics.csv")
+hourly_stats.to_csv(settings.HOURLY_STATISTICS_FILE)
+period_stats.to_csv(settings.PERIOD_STATISTICS_FILE)
 
 print("\nStatistical analysis completed!")

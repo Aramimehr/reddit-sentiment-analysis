@@ -1,14 +1,14 @@
 import matplotlib.pyplot as plt
 import pandas as pd
 
-from settings import EDA_FIGURES_DIR, PROCESSED_DIR, RAW_DIR
+import settings
 
-PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
-EDA_FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+settings.PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+settings.EDA_FIGURES_DIR.mkdir(parents=True, exist_ok=True)
 
 # 1. Load dataset
 
-df = pd.read_json(RAW_DIR / "london.jsonl", lines=True)
+df = pd.read_json(settings.RAW_FILE, lines=True)
 
 print("\nDataset shape:")
 print(df.shape)
@@ -41,7 +41,7 @@ print(f"Removed comments: {initial_count - len(df)}")
 
 df["datetime"] = pd.to_datetime(df["created_utc"], unit="s", utc=True)
 
-df["datetime"] = df["datetime"].dt.tz_convert("Europe/London")
+df["datetime"] = df["datetime"].dt.tz_convert(settings.TIMEZONE)
 
 df["hour"] = df["datetime"].dt.hour
 df["day"] = df["datetime"].dt.day_name()
@@ -66,18 +66,18 @@ hourly_counts = df.groupby("hour").size().reindex(range(24), fill_value=0)
 print("\nHourly comment counts:")
 print(hourly_counts)
 
-plt.figure(figsize=(12, 5))
+plt.figure(figsize=settings.HOURLY_FIGURE_SIZE)
 
 plt.bar(hourly_counts.index, hourly_counts.values)
 
 plt.title("Reddit Comments by Hour")
-plt.xlabel("Hour of Day")
+plt.xlabel(f"Hour of Day ({settings.TIMEZONE})")
 plt.ylabel("Number of Comments")
 plt.xticks(range(24))
 plt.grid(axis="y", alpha=0.2)
 
 plt.tight_layout()
-plt.savefig(EDA_FIGURES_DIR / "hourly_comments.png", dpi=150)
+plt.savefig(settings.HOURLY_COMMENTS_FIGURE, dpi=settings.FIGURE_DPI)
 plt.close()
 
 
@@ -88,23 +88,23 @@ hourly_words = df.groupby("hour")["word_count"].mean().reindex(range(24))
 print("\nAverage word count by hour:")
 print(hourly_words)
 
-plt.figure(figsize=(12, 5))
+plt.figure(figsize=settings.HOURLY_FIGURE_SIZE)
 
 plt.plot(hourly_words.index, hourly_words.values, marker="o")
 
 plt.title("Average Comment Word Count by Hour")
-plt.xlabel("Hour of Day")
+plt.xlabel(f"Hour of Day ({settings.TIMEZONE})")
 plt.ylabel("Average Word Count")
 plt.xticks(range(24))
 plt.grid(alpha=0.2)
 
 plt.tight_layout()
-plt.savefig(EDA_FIGURES_DIR / "hourly_word_count.png", dpi=150)
+plt.savefig(settings.HOURLY_WORD_COUNT_FIGURE, dpi=settings.FIGURE_DPI)
 plt.close()
 
 
 # 7. Save processed dataset
 
-df.to_csv(PROCESSED_DIR / "processed_london.csv", index=False)
+df.to_csv(settings.PROCESSED_FILE, index=False)
 
 print("\nAnalysis completed!")

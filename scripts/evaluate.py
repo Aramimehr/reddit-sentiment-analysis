@@ -6,17 +6,17 @@ from sklearn.metrics import (
     classification_report,
 )
 
-from settings import EVALUATION_FIGURES_DIR, PROCESSED_DIR, VALIDATION_DIR
+import settings
 
-EVALUATION_FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+settings.EVALUATION_FIGURES_DIR.mkdir(parents=True, exist_ok=True)
 
-df = pd.read_csv(PROCESSED_DIR / "sentiment_london.csv")
+df = pd.read_csv(settings.VADER_FILE)
 
-validation = pd.read_csv(VALIDATION_DIR / "validation.csv")
+validation = pd.read_csv(settings.VALIDATION_FILE)
 
 validation = validation.merge(df[["id", "sentiment"]], on="id")
 
-labels = ["negative", "neutral", "positive"]
+labels = settings.LABELS
 
 validation = validation[validation["human_label"].isin(labels)]
 
@@ -33,5 +33,5 @@ ConfusionMatrixDisplay.from_predictions(y_true, y_pred, labels=labels, cmap="Blu
 
 plt.title("VADER Confusion Matrix")
 plt.tight_layout()
-plt.savefig(EVALUATION_FIGURES_DIR / "confusion_matrix.png", dpi=150)
+plt.savefig(settings.VADER_CONFUSION_FIGURE, dpi=settings.FIGURE_DPI)
 plt.close()

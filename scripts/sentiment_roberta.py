@@ -2,27 +2,27 @@ import pandas as pd
 from tqdm import tqdm
 from transformers import pipeline
 
-from settings import PROCESSED_DIR
+import settings
 
-PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+settings.PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
 
-df = pd.read_csv(PROCESSED_DIR / "processed_london.csv")
+df = pd.read_csv(settings.PROCESSED_FILE)
 
 classifier = pipeline(
-    "sentiment-analysis", model="cardiffnlp/twitter-roberta-base-sentiment-latest"
+    "sentiment-analysis", model=settings.ROBERTA_MODEL, device=settings.DEVICE
 )
 
 texts = df["body"].tolist()
 
 results = []
 
-batch_size = 8
+batch_size = settings.BATCH_SIZE
 
 for i in tqdm(range(0, len(texts), batch_size), desc="Sentiment Analysis"):
     batch = texts[i : i + batch_size]
 
     batch_results = classifier(
-        batch, truncation=True, max_length=512, batch_size=batch_size
+        batch, truncation=True, max_length=settings.MAX_LENGTH, batch_size=batch_size
     )
 
     results.extend(batch_results)
@@ -34,6 +34,6 @@ df["confidence"] = [result["score"] for result in results]
 
 print(df["sentiment"].value_counts())
 
-df.to_csv(PROCESSED_DIR / "sentiment_roberta_london.csv", index=False)
+df.to_csv(settings.ROBERTA_FILE, index=False)
 
 print("Sentiment analysis completed!")

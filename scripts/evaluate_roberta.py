@@ -7,24 +7,29 @@ from sklearn.metrics import (
 )
 from transformers import pipeline
 
-from settings import EVALUATION_FIGURES_DIR, VALIDATION_DIR
+import settings
 
-EVALUATION_FIGURES_DIR.mkdir(parents=True, exist_ok=True)
-VALIDATION_DIR.mkdir(parents=True, exist_ok=True)
+settings.EVALUATION_FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+settings.VALIDATION_DIR.mkdir(parents=True, exist_ok=True)
 
-df = pd.read_csv(VALIDATION_DIR / "validation.csv")
+df = pd.read_csv(settings.VALIDATION_FILE)
 
-labels = ["negative", "neutral", "positive"]
+labels = settings.LABELS
 
 df = df[df["human_label"].isin(labels)].copy()
 
 
 classifier = pipeline(
-    "sentiment-analysis", model="cardiffnlp/twitter-roberta-base-sentiment-latest"
+    "sentiment-analysis", model=settings.ROBERTA_MODEL, device=settings.DEVICE
 )
 
 
-results = classifier(df["body"].tolist(), truncation=True, max_length=512, batch_size=8)
+results = classifier(
+    df["body"].tolist(),
+    truncation=True,
+    max_length=settings.MAX_LENGTH,
+    batch_size=settings.BATCH_SIZE,
+)
 
 
 df["prediction"] = [result["label"].lower() for result in results]
@@ -47,8 +52,8 @@ ConfusionMatrixDisplay.from_predictions(y_true, y_pred, labels=labels, cmap="Blu
 
 plt.title("RoBERTa Confusion Matrix")
 plt.tight_layout()
-plt.savefig(EVALUATION_FIGURES_DIR / "roberta_confusion_matrix.png", dpi=150)
+plt.savefig(settings.ROBERTA_CONFUSION_FIGURE, dpi=settings.FIGURE_DPI)
 plt.close()
 
 
-df.to_csv(VALIDATION_DIR / "roberta_validation.csv", index=False)
+df.to_csv(settings.ROBERTA_VALIDATION_FILE, index=False)

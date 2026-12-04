@@ -1,19 +1,21 @@
 import pandas as pd
 
-from settings import PROCESSED_DIR, VALIDATION_DIR
+import settings
 
-VALIDATION_DIR.mkdir(parents=True, exist_ok=True)
+settings.VALIDATION_DIR.mkdir(parents=True, exist_ok=True)
 
-validation_path = VALIDATION_DIR / "validation.csv"
+validation_path = settings.VALIDATION_FILE
 
 if validation_path.exists():
     raise SystemExit(
         "Validation file already exists. Back it up or move it before resampling."
     )
 
-df = pd.read_csv(PROCESSED_DIR / "sentiment_london.csv")
+df = pd.read_csv(settings.VADER_FILE)
 
-sample = df.sample(n=min(100, len(df)), random_state=42)
+sample = df.sample(
+    n=min(settings.VALIDATION_SIZE, len(df)), random_state=settings.RANDOM_SEED
+)
 
 sample = sample[["id", "body"]].copy()
 

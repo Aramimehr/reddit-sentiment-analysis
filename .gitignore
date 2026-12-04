@@ -13,12 +13,9 @@ venv/
 Thumbs.db
 
 # Local Reddit data and comment-level annotations: never publish by default.
-/data/raw/*
-!/data/raw/.gitkeep
-/data/processed/*
-!/data/processed/.gitkeep
-/data/validation/*
-!/data/validation/.gitkeep
+/data/**
+!/data/**/
+!/data/**/.gitkeep
 
 # Model weights / local caches
 .cache/
